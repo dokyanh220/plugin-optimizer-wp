@@ -11,26 +11,26 @@ if (!defined('ABSPATH')) exit;
 define('OPTIMIZER_IMAGE_DIR', plugin_dir_path(__FILE__));
 
 /**
- * Helper ghi log để debug (tránh xung đột tên hàm)
+ * Helper ghi log debug
  */
-if (!function_exists('write_log')) {
-    function write_log($msg) {
-        if (defined('WP_DEBUG') && WP_DEBUG === true) {
-            error_log('[Optimizer-Image] ' . (is_array($msg) || is_object($msg) ? print_r($msg, true) : $msg));
-        }
-    }
-}
+// if (!function_exists('write_log')) {
+//     function write_log($msg) {
+//         if (defined('WP_DEBUG') && WP_DEBUG === true) {
+//             error_log('[Optimizer-Image] ' . (is_array($msg) || is_object($msg) ? print_r($msg, true) : $msg));
+//         }
+//     }
+// }
 
 add_filter('wp_handle_upload', 'optimizer_handle_upload');
 
 function optimizer_handle_upload($upload) {
     if (!isset($upload['file']) || !isset($upload['type'])) {
-        write_log('Upload object thiếu thuộc tính file/type');
+        // write_log('Upload object thiếu thuộc tính file/type');
         return $upload;
     }
 
     if (isset($upload['error']) && $upload['error'] != 0) {
-        write_log('Upload có lỗi: ' . $upload['error']);
+        // write_log('Upload có lỗi: ' . $upload['error']);
         return $upload;
     }
 
@@ -38,13 +38,13 @@ function optimizer_handle_upload($upload) {
     $type = $upload['type'];
 
     if (!in_array($type, ['image/jpeg', 'image/png', 'image/webp'])) {
-        write_log('File bỏ qua do không phải ảnh hợp lệ: ' . $type);
+        // write_log('File bỏ qua do không phải ảnh hợp lệ: ' . $type);
         return $upload;
     }
 
     // Đảm bảo file PNG/JPG/WEBP còn tồn tại sau upload
     if (!file_exists($file)) {
-        write_log("Không tìm thấy file upload: $file");
+        // write_log("Không tìm thấy file upload: $file");
         return $upload;
     }
 
@@ -53,14 +53,14 @@ function optimizer_handle_upload($upload) {
 
     // Bỏ qua nếu file quá nhỏ
     if ($size_before_kb <= 60) {
-        write_log("File quá nhỏ, không nén: {$file} ({$size_before_kb}KB)");
+        // write_log("File quá nhỏ, không nén: {$file} ({$size_before_kb}KB)");
         return $upload;
     }
 
     // Khởi tạo editor
     $editor = wp_get_image_editor($file);
     if (is_wp_error($editor)) {
-        write_log("Không thể khởi tạo editor cho: $file");
+        // write_log("Không thể khởi tạo editor cho: $file");
         return $upload;
     }
 
@@ -74,7 +74,7 @@ function optimizer_handle_upload($upload) {
     if (is_array($size) && isset($size['width']) && $size['width'] > 1920) {
         $editor->resize(1920, null, false);
         $editor->save($file); // Cập nhật file đã resize trước khi nén sâu
-        write_log("Đã resize ảnh xuống 1920px: $file");
+        // write_log("Đã resize ảnh xuống 1920px: $file");
     }
 
     // Nén file
@@ -82,21 +82,21 @@ function optimizer_handle_upload($upload) {
         // PNG dùng pngquant
         $result = optimizer_run_pngquant($file);
         if ($result) {
-            write_log("PNG được nén bởi pngquant: $file");
+            // write_log("PNG được nén bởi pngquant: $file");
         } else {
-            write_log("PNG KHÔNG được nén bởi pngquant: $file");
+            // write_log("PNG KHÔNG được nén bởi pngquant: $file");
         }
     } else {
         // JPEG/WEBP dùng WP Editor
         $editor->set_quality(80);
         $editor->save($file);
-        write_log("Đã nén JPEG/WEBP qua WP Editor: $file");
+        // write_log("Đã nén JPEG/WEBP qua WP Editor: $file");
     }
 
     // Ghi log kết quả cuối cùng
     clearstatcache();
     $size_after_kb = round(@filesize($file) / 1024, 2);
-    write_log("Tối ưu xong ($type): {$size_before_kb}KB -> {$size_after_kb}KB");
+    // write_log("Tối ưu xong ($type): {$size_before_kb}KB -> {$size_after_kb}KB");
 
     return $upload;
 }
@@ -104,7 +104,7 @@ function optimizer_handle_upload($upload) {
 function optimizer_run_pngquant($file) {
     // Chỉ chạy nếu exec tồn tại
     if (!function_exists('exec')) {
-        write_log('PNGQUANT Skip: exec() is disabled on this host');
+        // write_log('PNGQUANT Skip: exec() is disabled on this host');
         return false;
     }
 
@@ -115,12 +115,12 @@ function optimizer_run_pngquant($file) {
     
     // Kiểm tra tồn tại file thực thi
     if (!file_exists($local_bin)) {
-        write_log("PNGQUANT Error: Thiếu file thực thi $bin_name tại $local_bin");
+        // write_log("PNGQUANT Error: Thiếu file thực thi $bin_name tại $local_bin");
         return false;
     }
     // Kiểm tra quyền thực thi
     if (!$is_windows && !is_executable($local_bin)) {
-        write_log("PNGQUANT Error: File $local_bin chưa có quyền thực thi (chmod +x)");
+        // write_log("PNGQUANT Error: File $local_bin chưa có quyền thực thi (chmod +x)");
         return false;
     }
 
@@ -135,10 +135,10 @@ function optimizer_run_pngquant($file) {
 
     // Code 0: Thành công, 98: Skip do file nén lớn hơn file gốc
     if ($code === 0 || $code === 98) {
-        write_log("PNGQUANT OK. Lệnh: $cmd | Code: $code | Output: " . implode(', ', $output));
+        // write_log("PNGQUANT OK. Lệnh: $cmd | Code: $code | Output: " . implode(', ', $output));
         return true;
     } else {
-        write_log("PNGQUANT FAIL. Lệnh: $cmd | Code: $code | Output: " . implode(', ', $output));
+        // write_log("PNGQUANT FAIL. Lệnh: $cmd | Code: $code | Output: " . implode(', ', $output));
         return false;
     }
 }
