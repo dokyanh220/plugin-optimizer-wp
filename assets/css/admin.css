@@ -1,0 +1,32 @@
+/* Admin styles for OdoTech */
+.wrap h1 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+}
+.wrap .button-primary {
+  background-color: #0073aa;
+  border-color: #006ba1;
+}
+.ocwc-header {
+  position: sticky;
+  top: 32px; /* below admin bar */
+  z-index: 999;
+}
+
+/* Fix font display for OdoTech menu items */
+#adminmenu .menu-icon-twc-presets .wp-menu-name,
+#adminmenu .menu-icon-twc-presets .wp-submenu-head,
+#adminmenu .menu-icon-twc-presets .wp-submenu a {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif !important;
+}
+
+/* Ensure proper Vietnamese character rendering */
+.wrap,
+.form-table th,
+.form-table td,
+.widefat th,
+.widefat td {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+}
